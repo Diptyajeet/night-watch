@@ -3,7 +3,7 @@ import { Action } from '@/components/action';
 import { Refresh } from '@/components/refresh';
 import { ThemeButton } from '@/components/theme';
 
-const PAGES = [['/', 'Now'], ['/errors', 'Errors'], ['/settings', 'Settings']] as const;
+const PAGES = [['/', 'Now'], ['/errors', 'Errors'], ['/settings', 'Settings'], ['/status', 'Status page']] as const;
 
 export default function WatchLayout({ children }: { children: React.ReactNode }) {
   return (

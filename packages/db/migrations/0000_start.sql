@@ -18,7 +18,6 @@ CREATE TABLE `alert` (
 );
 --> statement-breakpoint
 CREATE TABLE `check_result` (
-	`id` bigint unsigned AUTO_INCREMENT NOT NULL,
 	`site_id` bigint unsigned NOT NULL,
 	`slot_at` datetime(3) NOT NULL,
 	`checked_at` datetime(3) NOT NULL,
@@ -29,8 +28,7 @@ CREATE TABLE `check_result` (
 	`failure_type` varchar(10),
 	`detail` varchar(300),
 	`tries` smallint NOT NULL DEFAULT 1,
-	CONSTRAINT `check_result_id` PRIMARY KEY(`id`),
-	CONSTRAINT `check_site_time` UNIQUE(`site_id`,`slot_at`)
+	CONSTRAINT `check_result_site_id_slot_at_pk` PRIMARY KEY(`site_id`,`slot_at`)
 );
 --> statement-breakpoint
 CREATE TABLE `daily_summary` (

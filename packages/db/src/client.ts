@@ -40,6 +40,15 @@ export const isDuplicate = (error: unknown) => errorNumber(error) === 1062;
 // Deadlock and lock timeout in MySQL, then write conflicts in TiDB. All mean "nothing was saved, try again".
 const TRY_AGAIN = new Set([1213, 1205, 9007, 8002, 8022, 8028]);
 
+/** For when a row is not there yet, but will be in a moment. */
+export class NotYet extends Error {}
+
+const mayTryAgain = (error: unknown): boolean =>
+  error instanceof NotYet ||
+  TRY_AGAIN.has(errorNumber(error) ?? 0) ||
+  // TiDB has no number of its own for this one.
+  (error instanceof Error && error.cause instanceof Error && error.cause.message.includes('lock retry limit reached'));
+
 /**
  * Runs `work` in one transaction, again if the database asks for it. "Read committed" lets a
  * transaction see what others saved while it waited for a lock, which the counting relies on.
@@ -52,7 +61,7 @@ export async function tryAgain<T>(work: () => Promise<T>): Promise<T> {
     try {
       return await work();
     } catch (error) {
-      if (attempt >= 8 || !TRY_AGAIN.has(errorNumber(error) ?? 0)) throw error;
+      if (attempt >= 8 || !mayTryAgain(error)) throw error;
       await new Promise((r) => setTimeout(r, Math.random() * 30 * 2 ** attempt));
     }
   }

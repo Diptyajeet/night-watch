@@ -1,4 +1,4 @@
-import { addSite, listSites, schema } from '@nw/db';
+import { addSite, listSites, schema, useAllowance } from '@nw/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startApi, type Api } from './helpers.ts';
 
@@ -17,6 +17,12 @@ const report = (more = {}) => ({ type: 'TypeError', message: 'x', stack: 'at a (
 const post = (body: string, { origin = ORIGIN, to = key }: { origin?: string | null; to?: string } = {}) =>
   api.raw(`/intake/${to}`, { method: 'POST', body, headers: { 'content-type': 'text/plain', ...(origin ? { origin } : {}) } });
 const good = (n = 1) => JSON.stringify({ reports: Array.from({ length: n }, () => report()) });
+
+it('gives every one of 300 simultaneous requests its own place in the count', async () => {
+  const siteId = (await listSites(api.db))[0]!.id;
+  const places = await Promise.all(Array.from({ length: 300 }, () => useAllowance(api.db, siteId, 'test', 2)));
+  expect(places.sort((a, b) => a - b)).toEqual(Array.from({ length: 300 }, (_, i) => (i + 1) * 2));
+});
 
 describe('the intake', () => {
   it('takes a good report, scrubs it, and queues it', async () => {
@@ -53,8 +59,7 @@ describe('the intake', () => {
     const statuses: number[] = [];
     for (let round = 0; round < 10; round++) statuses.push(...(await Promise.all(Array.from({ length: 200 }, () => post(good()).then((r) => r.status)))));
     const taken = statuses.filter((s) => s === 200).length;
-    expect(taken).toBeLessThanOrEqual(100); // 50 a minute, and the test may cross into a second minute.
-    expect(taken).toBeGreaterThan(0);
+    expect([50, 100]).toContain(taken); // 50 a minute, and the test may cross into a second minute.
     expect(api.queued.length - before).toBe(taken);
     expect(statuses.every((s) => s === 200 || s === 429)).toBe(true);
     const usage = await api.db.select().from(schema.intakeUsage);

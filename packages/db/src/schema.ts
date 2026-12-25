@@ -35,7 +35,6 @@ export const site = mysqlTable('site', {
 }, (t) => [uniqueIndex('site_public_key').on(t.publicKey)]);
 
 export const checkResult = mysqlTable('check_result', {
-  id: id(),
   siteId: ref().notNull(),
   /** The planned time of the check. Unique per site, so one slot can never be recorded twice. */
   slotAt: time().notNull(),
@@ -47,7 +46,11 @@ export const checkResult = mysqlTable('check_result', {
   failureType: varchar({ length: 10, enum: FAILURE_TYPES }),
   detail: varchar({ length: 300 }),
   tries: smallint().notNull().default(1),
-}, (t) => [uniqueIndex('check_site_time').on(t.siteId, t.slotAt)]);
+}, (t) => [
+  // Site and time are the primary key, not just an index, so one site's checks are stored side by side.
+  // With a separate index, TiDB chose to scan the whole table for "the last 24 hours of every site".
+  primaryKey({ columns: [t.siteId, t.slotAt] }),
+]);
 
 export const dailySummary = mysqlTable('daily_summary', {
   siteId: ref().notNull(),

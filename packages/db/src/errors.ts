@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { alertText, cleanReport, DAY, groupingKey, type ErrorReport } from '@nw/core';
 import { and, count, eq, sql } from 'drizzle-orm';
 import { saveAlert } from './alerts.ts';
-import { inTransaction, isDuplicate, tryAgain, type Db } from './client.ts';
+import { inTransaction, isDuplicate, NotYet, tryAgain, type Db } from './client.ts';
 import { errorEvent, errorGroup, handledMessage, intakeUsage, site } from './schema.ts';
 
 const MAX_EXAMPLES = 20;
@@ -54,10 +54,12 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
           });
           isNew = inserted.affectedRows === 1;
           [group] = await find();
+          // Another transaction is creating the same group and is not finished.
+          if (!group) throw new NotYet();
         }
-        const id = group!.id;
-        const cameBack = group!.state === 'resolved';
-        const newest = new Date(Math.max(group!.lastSeen.getTime(), ...items.map((i) => i.at.getTime())));
+        const id = group.id;
+        const cameBack = group.state === 'resolved';
+        const newest = new Date(Math.max(group.lastSeen.getTime(), ...items.map((i) => i.at.getTime())));
         await tx
           .update(errorGroup)
           .set({ count: sql`${errorGroup.count} + ${items.length}`, lastSeen: newest, ...(cameBack ? { state: 'open' as const, cameBack: true } : {}) })
@@ -83,16 +85,19 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
   }
 }
 
-/** Adds to a counter and returns the new total. The database does the adding, so nothing is lost when many arrive together. */
+/**
+ * Adds to a counter and returns the total just after this addition, in one statement. Adding and then
+ * reading would show each of many simultaneous requests the total of all of them.
+ */
 export async function useAllowance(db: Db, siteId: number, period: string, reports: number): Promise<number> {
-  await tryAgain(() =>
+  const [result] = await tryAgain(() =>
     db
       .insert(intakeUsage)
       .values({ siteId, period, used: reports })
-      .onDuplicateKeyUpdate({ set: { used: sql`${intakeUsage.used} + ${reports}` } }),
+      // LAST_INSERT_ID(x) hands x back to this connection as the "new id".
+      .onDuplicateKeyUpdate({ set: { used: sql`LAST_INSERT_ID(${intakeUsage.used} + ${reports})` } }),
   );
-  const [row] = await db.select({ used: intakeUsage.used }).from(intakeUsage).where(and(eq(intakeUsage.siteId, siteId), eq(intakeUsage.period, period)));
-  return row!.used;
+  return result.affectedRows === 1 ? reports : result.insertId;
 }
 
 export async function addDropped(db: Db, siteId: number, period: string, reports: number): Promise<void> {

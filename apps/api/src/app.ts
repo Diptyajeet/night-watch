@@ -12,11 +12,12 @@ import { ErrorsModule } from './errors.ts';
 import { IncidentsModule } from './incidents.ts';
 import { IntakeModule, MAX_REPORT_SIZE } from './intake.ts';
 import { SitesModule } from './sites.ts';
+import { StatusModule } from './status.ts';
 
 @Module({})
 class AppModule {
   static with(deps: Deps): DynamicModule {
-    return { module: AppModule, imports: [DepsModule.with(deps), AuthModule, SitesModule, ChecksModule, IncidentsModule, ErrorsModule, IntakeModule, AlertsModule] };
+    return { module: AppModule, imports: [DepsModule.with(deps), AuthModule, SitesModule, ChecksModule, IncidentsModule, ErrorsModule, IntakeModule, AlertsModule, StatusModule] };
   }
 }
 

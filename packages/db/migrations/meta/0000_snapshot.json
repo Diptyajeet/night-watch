@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "83825591-df78-497f-90ea-8d85f27ebf3f",
+  "id": "cd1f1161-3dcb-4b0a-9f62-67353ba591d0",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "alert": {
@@ -154,13 +154,6 @@
     "check_result": {
       "name": "check_result",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint unsigned",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
         "site_id": {
           "name": "site_id",
           "type": "bigint unsigned",
@@ -233,22 +226,14 @@
           "default": 1
         }
       },
-      "indexes": {
-        "check_site_time": {
-          "name": "check_site_time",
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "check_result_site_id_slot_at_pk": {
+          "name": "check_result_site_id_slot_at_pk",
           "columns": [
             "site_id",
             "slot_at"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "check_result_id": {
-          "name": "check_result_id",
-          "columns": [
-            "id"
           ]
         }
       },

@@ -1531,6 +1531,135 @@
           "Alerts"
         ]
       }
+    },
+    "/status": {
+      "get": {
+        "operationId": "status_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    },
+                    "sites": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "slow",
+                              "asleep",
+                              "failing",
+                              "down",
+                              "paused",
+                              "waiting"
+                            ]
+                          },
+                          "days": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "day": {
+                                  "type": "string"
+                                },
+                                "checks": {
+                                  "type": "number"
+                                },
+                                "down": {
+                                  "type": "number"
+                                },
+                                "asleep": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "day",
+                                "checks",
+                                "down",
+                                "asleep"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "state",
+                          "days"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "updatedAt",
+                    "stale",
+                    "sites"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Status"
+        ]
+      }
+    },
+    "/heartbeat": {
+      "get": {
+        "operationId": "status_heartbeat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "lastRunSecondsAgo": {
+                      "nullable": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "lastRunSecondsAgo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Answers 503 when the checks have stopped.",
+        "tags": [
+          "Status"
+        ]
+      }
     }
   },
   "info": {
