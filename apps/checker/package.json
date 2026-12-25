@@ -1,0 +1,9 @@
+{
+  "name": "@nw/checker",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": { "dev":"tsx watch src/local.ts", "build":"tsx ../../scripts/bundle.ts src/lambda.ts", "typecheck": "tsc -p ." },
+  "dependencies": { "@nw/core":"workspace:*","@nw/db":"workspace:*","@nw/runtime":"workspace:*","drizzle-orm":"^0.45.4" },
+  "devDependencies": { "@nw/naughty": "workspace:*" }
+}

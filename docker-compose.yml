@@ -1,0 +1,28 @@
+name: night-watch
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local-only
+      MYSQL_DATABASE: night_watch
+    command: --default-time-zone=+00:00 --innodb-flush-log-at-trx-commit=2
+    ports: ["127.0.0.1:3310:3306"]
+    volumes: ["mysql:/var/lib/mysql"]
+    healthcheck:
+      # TCP, not the socket: the image runs a temporary socket-only server while it sets up.
+      test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-plocal-only"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  # A local stand-in for AWS SQS.
+  sqs:
+    image: softwaremill/elasticmq-native:latest
+    ports: ["127.0.0.1:9324:9324"]
+    volumes: ["./elasticmq.conf:/opt/elasticmq.conf:ro"]
+  # Only for the database tests: docker compose --profile tidb up -d
+  tidb:
+    image: pingcap/tidb:v8.5.4
+    profiles: [tidb]
+    ports: ["127.0.0.1:4010:4000"]
+volumes:
+  mysql:
