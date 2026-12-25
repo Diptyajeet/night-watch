@@ -6,6 +6,6 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 60_000,
     // Several files share one local MySQL. Too many at once only slows it down.
-    maxWorkers: 6,
+    maxWorkers: '50%',
   },
 });

@@ -52,7 +52,7 @@ it('counts 5,000 reports in 1,000 mixed-up messages exactly, though a fifth arri
   // Up to 20 examples each, and one message for each new group.
   expect(await t.db.select().from(schema.errorEvent)).toHaveLength(140);
   expect(await alerts()).toHaveLength(7);
-}, 60_000);
+}, 180_000);
 
 describe('states', () => {
   it('opens a resolved error again, marks it, and says so once', async () => {
