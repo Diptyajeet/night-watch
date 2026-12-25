@@ -3,7 +3,7 @@ import { addSite, connect, listSites, runMigrations } from '../index.ts';
 
 // Prepares the local database for `pnpm dev`: tables, then a few naughty sites if there are none yet.
 const config = readConfig(process.env);
-if (config.production) throw new Error('This is for local use only. Use "migrate" and "seed:live" instead.');
+if (config.production) throw new Error('This is for local use only. Use live:migrate and live:seed instead.');
 const { db, close } = connect(config.databaseUrl, 1);
 await runMigrations(db).catch((error: unknown) => {
   console.error('\nCould not prepare the local database. Is it running? Start it with: docker compose up -d --wait\n');

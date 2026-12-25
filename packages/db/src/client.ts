@@ -14,13 +14,15 @@ export interface Connection {
 }
 
 /** TiDB Cloud needs TLS, and local MySQL has no certificate, so every host but this machine uses it. */
+export const tlsFor = (url: string) =>
+  /^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname) ? {} : { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } };
+
 export function connect(url: string, connections = 5): Connection {
-  const local = /^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname);
   const pool = mysql.createPool({
     uri: url,
     timezone: 'Z',
     connectionLimit: connections,
-    ...(local ? {} : { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
+    ...tlsFor(url),
   });
   return { pool, db: drizzle({ client: pool, schema, mode: 'default', casing: 'snake_case' }), close: () => pool.end() };
 }

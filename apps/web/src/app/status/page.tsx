@@ -48,7 +48,7 @@ export default async function StatusPage() {
           );
         })}
       </ul>
-      <p className="mt-8 text-sm text-faint">A taller bar means that checks failed on that day. A dot means there is no data.</p>
+      <p className="mt-8 text-sm text-faint">A taller bar means that checks failed on that day. A dot means there is no data. Blue means the site was asleep and had to wake up.</p>
     </main>
   );
 }
