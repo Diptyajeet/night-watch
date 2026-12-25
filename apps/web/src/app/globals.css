@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/* A night watchman's logbook: ink-dark pages, lamp-lit writing, times kept in a ruled margin. */
+:root {
+  --page: #14181d;
+  --raised: #1b2027;
+  --rule: #323a44;
+  --edge: #7d8794;
+  --ink: #ebe6d9;
+  --faint: #a9a598;
+  --good: #8cc99b;
+  --warn: #e9bf6a;
+  --bad: #ff9b85;
+  --calm: #a9bbd6;
+  --line: #d9b779;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --page: #f6f3ea;
+  --raised: #fffdf6;
+  --rule: #d3cdbc;
+  --edge: #7b7768;
+  --ink: #23282e;
+  --faint: #5a5b5f;
+  --good: #1f6b3a;
+  --warn: #7a5200;
+  --bad: #a8321c;
+  --calm: #3f557a;
+  --line: #8a5a12;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-raised: var(--raised);
+  --color-rule: var(--rule);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-faint: var(--faint);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-calm: var(--calm);
+  --color-line: var(--line);
+  --font-head: 'Bitter Variable', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans text-base leading-relaxed; }
+  h1 { @apply font-head font-medium text-3xl sm:text-5xl leading-tight text-balance; }
+  h2 { @apply font-head font-medium text-xl; }
+  a { @apply underline decoration-edge underline-offset-4 hover:decoration-ink; }
+  :focus-visible { outline: 2px solid var(--line); outline-offset: 3px; }
+  button, summary { cursor: pointer; }
+  input, select { @apply w-full min-h-11 border border-edge bg-raised px-3 py-2 text-ink; }
+  input[type='checkbox'] { @apply size-5 min-h-0 accent-line; }
+}
+
+@layer components {
+  /* The page's one shape: a margin for times on the left, entries on the right. */
+  .log { @apply sm:grid sm:grid-cols-[8.5rem_1fr]; }
+  .log > .when { @apply font-mono text-sm text-faint sm:pr-4 sm:pt-1 sm:text-right; }
+  .log > .entry { @apply min-w-0 sm:pl-6; }
+  /* One unbroken margin line down the whole page. */
+  .ledger { @apply relative sm:before:absolute sm:before:inset-y-0 sm:before:left-[8.5rem] sm:before:border-l sm:before:border-rule sm:before:content-['']; }
+  .btn { @apply inline-flex min-h-11 items-center border border-edge px-4 py-2 font-medium no-underline hover:bg-raised disabled:opacity-60; }
+  .btn-main { @apply border-ink bg-ink text-page hover:bg-ink hover:opacity-90; }
+  .btn-danger { @apply border-bad text-bad; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

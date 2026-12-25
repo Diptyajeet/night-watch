@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "experimentalDecorators": true, "esModuleInterop": true, "resolveJsonModule": true },
+  "include": ["src", "test", "openapi.json"]
+}

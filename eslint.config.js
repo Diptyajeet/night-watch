@@ -3,7 +3,7 @@ import hooks from 'eslint-plugin-react-hooks';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['**/dist/**', '**/.next/**', '**/cdk.out/**', '**/next-env.d.ts', 'apps/web/src/lib/api-types.ts', 'packages/db/migrations/**'] },
+  { ignores: ['**/dist/**', '**/.next*/**', '**/cdk.out/**', '**/next-env.d.ts', 'apps/web/src/lib/api-types.ts', 'apps/web/public/**', 'packages/db/migrations/**'] },
   js.configs.recommended,
   ts.configs.strict,
   {

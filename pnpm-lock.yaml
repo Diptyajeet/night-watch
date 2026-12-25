@@ -212,6 +212,9 @@ importers:
       fast-check:
         specifier: ^5.0.1
         version: 5.0.1
+      mysql2:
+        specifier: ^3.27.0
+        version: 3.27.0(@types/node@24.19.5)
       selfsigned:
         specifier: ^5.5.0
         version: 5.5.0
@@ -315,6 +318,9 @@ importers:
       '@fontsource-variable/bitter':
         specifier: ^6.0.0
         version: 6.0.0
+      '@nw/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       next:
         specifier: ^16.5.3
         version: 16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

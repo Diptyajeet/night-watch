@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts", "./testing": "./src/testing.ts" },
-  "scripts": { "generate":"drizzle-kit generate", "migrate":"tsx src/cli/migrate.ts", "setup:dev":"tsx src/cli/setup-dev.ts", "seed:live":"tsx src/cli/seed-live.ts", "typecheck": "tsc -p ." },
+  "scripts": { "generate":"drizzle-kit generate", "migrate":"tsx src/cli/migrate.ts", "setup:dev":"tsx src/cli/setup-dev.ts", "demo": "tsx src/cli/demo-history.ts", "seed:live":"tsx src/cli/seed-live.ts", "typecheck": "tsc -p ." },
   "dependencies": { "@nw/core":"workspace:*","drizzle-orm":"^0.45.4","mysql2":"^3.27.0","@nw/runtime":"workspace:*" },
   "devDependencies": { "drizzle-kit":"^0.31.11" }
 }

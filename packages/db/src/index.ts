@@ -7,3 +7,5 @@ export * from './alerts.ts';
 export * from './errors.ts';
 export * from './history.ts';
 export * from './live-sites.ts';
+export * from './views.ts';
+export * from './demo.ts';
