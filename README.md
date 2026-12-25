@@ -174,3 +174,7 @@ On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not o
 | [Study guide](docs/STUDY_GUIDE.md) | The hard parts, explained simply |
 | [Costs](docs/COSTS.md) | The expected use of each free limit |
 | [Owner steps](docs/OWNER_STEPS.md) | How to put it online |
+
+## License
+
+[MIT](LICENSE)
