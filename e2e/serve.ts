@@ -38,6 +38,7 @@ const next = require.resolve('next/dist/bin/next', { paths: [path.join(root, 'ap
 process.on('exit', () => children.forEach((c) => c.kill()));
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => process.exit());
 
+await finish(start('packages/reporter', [...ts, 'build.ts'])); // The dashboard serves this file, so it comes before the build.
 await Promise.all([
   finish(start('packages/db', [...ts, 'src/cli/migrate.ts'])),
   process.env.SKIP_WEB_BUILD ? undefined : finish(start('apps/web', [next, 'build'], { NODE_ENV: 'production' })),

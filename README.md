@@ -161,7 +161,7 @@ On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not o
 - Signing in through the real GitHub. The local test sign-in was used. The GitHub route was tested with made-up answers from GitHub.
 - The twelve real sites. None was opened.
 - What Render's free sites answer while they wake up.
-- The GitHub Actions workflows. The same commands were run by hand.
+- The scheduled heartbeat job, which needs a live address. The other checks run on GitHub for every push.
 - The real number of SQS requests and TiDB request units in a month. [docs/COSTS.md](docs/COSTS.md) has the estimate.
 - Browsers other than Chromium, and real screen readers. The automatic accessibility checks pass.
 
