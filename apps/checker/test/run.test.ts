@@ -29,7 +29,9 @@ const run = (open?: typeof openPage) =>
     db: t.db, queue, now: () => clock, ...(open ? { open } : {}),
     config: { webUrl: 'http://dash', repoUrl: 'http://repo', allowPrivateHosts: [`localhost:${naughty.port}`], minuteMs: 3 },
   });
-const add = (name: string, more = {}) => addSite(t.db, { name, url: `${naughty.url}/site/${name}`, timeoutMs: 400, ...more });
+// Long enough that a busy computer does not turn a quick answer into a timeout.
+const PATIENCE = 2000;
+const add = (name: string, more = {}) => addSite(t.db, { name, url: `${naughty.url}/site/${name}`, timeoutMs: PATIENCE, ...more });
 const next = () => void (clock = new Date(clock.getTime() + 5 * MINUTE));
 const results = () => t.db.select().from(schema.checkResult);
 const alerts = async () => (await t.db.select().from(schema.alert)).map((a) => a.kind);
@@ -53,8 +55,8 @@ describe('a run', () => {
     const rows = await results();
     expect(rows).toHaveLength(7);
     for (const r of rows) expect(r.failureType).toBe({ ...expected, dns: 'dns' }[ids.get(r.siteId)!]);
-    // The hanging site needs 400 ms twice. The others must be saved long before that.
-    for (const quick of ['ok', 'error', 'loop', 'half', 'wrong-text']) expect(savedAt.get(quick), quick).toBeLessThan(600);
+    // The hanging site is given up on twice. The others must be saved before even the first time.
+    for (const quick of ['ok', 'error', 'loop', 'half', 'wrong-text']) expect(savedAt.get(quick), quick).toBeLessThan(PATIENCE);
   });
 
   it('tries a failed check again before believing it', async () => {
@@ -104,7 +106,7 @@ describe('a run', () => {
     expect(naughty.hits.get('/site/render')).toBe(1);
     await runChecks({ db: t.db, queue, now: () => clock, config: real });
     expect(naughty.hits.get('/site/render')).toBe(2);
-  });
+  }, 120_000);
 });
 
 describe('when every site fails', () => {

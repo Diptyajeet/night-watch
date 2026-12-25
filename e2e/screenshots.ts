@@ -13,7 +13,7 @@ for (const [size, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
       const tab = await (await browser.newContext({ viewport, baseURL: 'http://localhost:3100', storageState: await context.storageState() })).newPage();
       await tab.context().addCookies([{ name: 'nw_theme', value: theme, url: 'http://localhost:3100' }]);
       await tab.goto(address, { waitUntil: 'networkidle' });
-      await tab.screenshot({ path: `${folder}/${size}${address.replace(/\W+/g, '-')}${theme}.png`, fullPage: true });
+      await tab.screenshot({ path: `${folder}/${size}${address.replace(/\W+/g, '-')}${theme}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
     }),
   );
 }

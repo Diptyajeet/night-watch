@@ -54,6 +54,8 @@ Each one: what was chosen, why, and what was rejected.
 
 **Every dependency is injected by name.** esbuild does not produce the type information Nest would guess from.
 
+**One known warning in a development tool.** `pnpm audit` lists a moderate problem in an old esbuild inside `drizzle-kit`. It concerns esbuild's development server, which is never started here, and nothing of it is deployed.
+
 **A small `runtime` package.** The checker, worker and API need the same settings, queue client and log line.
 
 **Fonts are bundled.** The dashboard loads nothing from other companies.
