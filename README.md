@@ -1,46 +1,91 @@
+<div align="center">
+
 # Night Watch
 
-A small monitoring service for one person. It opens your sites on a schedule, collects their errors, and sends one clear message when something breaks and one when it works again.
+**Watches your websites, groups their errors, and sends one clear message when something breaks.**
 
-![The Now screen. The headline says Shop is down, above a list of four sites with their last 24 hours.](docs/now.png)
+[![Checks](https://github.com/diptyajeet/night-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/diptyajeet/night-watch/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![AWS CDK](https://img.shields.io/badge/AWS-Lambda%20%2B%20SQS%20%2B%20CDK-232F3E)
+![MySQL and TiDB](https://img.shields.io/badge/tested%20on-MySQL%20and%20TiDB-4479A1?logo=mysql&logoColor=white)
 
-*The Now screen on a local copy, with made-up history. Shop was broken on purpose.*
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Measured results](#measured-results) · [Limitations](#limitations) · [Documents](#documents)
 
-- **Checks** each site every 5 or 15 minutes, or once a day for sites on a free host that sleeps.
-- **Incidents** open after 3 failed checks in a row, and close after 2 good ones.
-- **Alerts** go to Telegram, then Discord. One when a site breaks, one when it recovers, at most 10 an hour.
-- **Errors** from your sites are grouped, counted exactly, and cleaned of emails, tokens, passwords and long numbers.
-- **Status page** that anyone can open, with 90 days of history.
+<img src="docs/images/now.png" alt="The Now screen. The headline says Shop is down, above a list of four sites with their last 24 hours." width="820">
 
-## Run it
+</div>
+
+> The pictures show a local copy with made-up history. Shop was broken on purpose. Night Watch is ready to deploy but is not online yet: see [Not tested](#not-tested).
+
+## Why
+
+A monitor that cries wolf gets ignored, and one that misses a message is useless. Night Watch is a small service for one person that takes both problems seriously: it asks for proof before it calls a site down, and it saves every alert before it tries to send it.
+
+## Features
+
+| | |
+|---|---|
+| **Uptime checks** | Every 5 or 15 minutes, or once a day for sites on a free host that sleeps. Tells apart DNS, connection, certificate, timeout, status and wrong-page failures |
+| **Few false alarms** | Three failed checks in a row open an incident, two good ones close it. If *every* site fails at once, it reports a problem with itself, not with your sites |
+| **One alert each way** | Telegram first, Discord as a backup. Quiet hours, at most 10 messages an hour, and none lost if a worker crashes |
+| **Error tracking** | A script of about 1 KB for your sites. The same errors are grouped and counted exactly, even when a message arrives twice |
+| **Private by design** | Emails, tokens, passwords and long numbers are hidden in the browser and again on the server. No cookies, form contents or IP addresses are collected |
+| **Safe checker** | Refuses private and internal addresses, also behind redirects and changing DNS answers |
+| **Dashboard and status page** | Dark and light, works on a phone and with a keyboard, and passes automatic WCAG AA checks |
+| **Made to cost nothing** | Uses pay-per-use services only, within their free limits. A test fails if anything with a fixed monthly price is added |
+
+## Screens
+
+| A site: uptime, speed and incidents | An error, with private values hidden |
+|---|---|
+| <img src="docs/images/site.png" alt="A site's page with its uptime over 90 days, a speed chart for the month, and past incidents."> | <img src="docs/images/error.png" alt="An error's page with how often it was seen, buttons to resolve or ignore it, and the trace."> |
+| **The public status page, light theme** | **On a phone** |
+| <img src="docs/images/status.png" alt="The status page. Four sites, each with 90 days of bars."> | <div align="center"><img src="docs/images/phone.png" alt="The Now screen on a phone." width="220"></div> |
+
+## Quick start
 
 You need [Docker](https://www.docker.com), [Node.js 24](https://nodejs.org) or later, and [pnpm](https://pnpm.io). No account, key or cloud is needed.
 
 ```sh
+git clone https://github.com/diptyajeet/night-watch.git
+cd night-watch
 docker compose up -d --wait
 pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3100> and choose the local test sign-in. Four pretend sites are already there. To fill in 90 days of made-up history, run `pnpm --filter @nw/db demo`.
+Open <http://localhost:3100> and choose **Sign in locally**. Four pretend sites are already there. For 90 days of made-up history, run `pnpm --filter @nw/db demo`.
 
-Break one, and wait 10 to 15 minutes for the alert:
+On Windows, use a folder with a short path. Very long paths stop one of the build tools.
+
+<details>
+<summary><b>Break a site and watch the alert arrive</b></summary>
 
 ```sh
 curl -X POST localhost:4600/control/shop -H "content-type: application/json" -d "{\"mode\":\"error\"}"
 ```
 
-Messages go to a pretend Telegram: <http://localhost:4600/messages>. Send `"mode":"ok"` to repair the site.
+After 10 to 15 minutes, one message appears in the pretend Telegram at <http://localhost:4600/messages>. Send `"mode":"ok"` to repair the site, and one more follows.
+
+</details>
+
+<details>
+<summary><b>All commands</b></summary>
 
 | Command | What it does |
 |---|---|
 | `pnpm test` | All tests, on MySQL. For TiDB: `docker compose --profile tidb up -d`, then set `TEST_DATABASE=tidb` |
 | `pnpm e2e` | Breaks and repairs a site in a real browser. First time: `pnpm exec playwright install chromium` |
-| `pnpm lint`, `pnpm typecheck`, `pnpm build` | |
+| `pnpm lint`, `pnpm typecheck`, `pnpm build` | Code checks and the production build |
 | `pnpm lambdas:try` | Runs the built Lambdas in AWS's own Lambda image, without an AWS account |
 | `pnpm synth` | Builds the AWS setup without deploying it |
+| `pnpm aws:deploy`, `pnpm aws:remove` | Puts it on AWS, and removes all of it again |
 
-To put it online, follow [docs/OWNER_STEPS.md](docs/OWNER_STEPS.md).
+</details>
+
+To put it online, follow [the owner steps](docs/OWNER_STEPS.md).
 
 ## How it works
 
@@ -59,14 +104,30 @@ flowchart LR
     W --> M["Telegram or Discord"]
 ```
 
-TypeScript throughout. NestJS, AWS Lambda, SQS and EventBridge Scheduler, set up with CDK. Next.js, React and Tailwind. Drizzle on **MySQL 8.4 locally**. The live version is meant for **TiDB Cloud Starter, which is a MySQL-compatible service, not MySQL**, so the tests run on both.
+Four problems shaped the design:
 
-- [Architecture](docs/ARCHITECTURE.md): the path of one check and one error
-- [Decisions](docs/DECISIONS.md): what was chosen, and what was rejected
-- [Study guide](docs/STUDY_GUIDE.md): the hard parts, explained simply
-- [Costs](docs/COSTS.md): why it should cost nothing
+1. **Not losing an alert.** The alert is saved in the same transaction as the incident, then sent. A crash between the two loses nothing.
+2. **Messages that arrive twice.** SQS may deliver a message again. Its id is saved together with the counts, so the second delivery changes nothing.
+3. **Counting under load.** Rows are locked in a fixed order and the database does the adding, so parallel workers cannot overwrite each other.
+4. **Opening addresses safely.** The checker connects to the exact IP address it has checked, and checks again after every redirect.
 
-## Measured
+| Part | Built with |
+|---|---|
+| Checker, worker, API | TypeScript, NestJS, AWS Lambda, SQS, EventBridge Scheduler |
+| Database | Drizzle on **MySQL 8.4** locally. Meant for **TiDB Cloud Starter** when live, which is MySQL-compatible but is not MySQL |
+| Dashboard | Next.js, React, Tailwind CSS |
+| AWS setup | AWS CDK |
+| Tests | Vitest, fast-check, Playwright, axe |
+
+```text
+apps/       checker, worker, api, web, and naughty (a site that misbehaves on purpose)
+packages/   core (the rules), db, runtime, reporter (the script for other sites)
+infra/      everything on AWS, in code
+e2e/        browser tests
+docs/       the documents below
+```
+
+## Measured results
 
 On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not on AWS.
 
@@ -103,3 +164,13 @@ On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not o
 - The GitHub Actions workflows. The same commands were run by hand.
 - The real number of SQS requests and TiDB request units in a month. [docs/COSTS.md](docs/COSTS.md) has the estimate.
 - Browsers other than Chromium, and real screen readers. The automatic accessibility checks pass.
+
+## Documents
+
+| | |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | The path of one check and of one error |
+| [Decisions](docs/DECISIONS.md) | What was chosen, why, and what was rejected |
+| [Study guide](docs/STUDY_GUIDE.md) | The hard parts, explained simply |
+| [Costs](docs/COSTS.md) | The expected use of each free limit |
+| [Owner steps](docs/OWNER_STEPS.md) | How to put it online |
