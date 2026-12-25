@@ -1,0 +1,9 @@
+{
+  "name": "@nw/reporter",
+  "private": true,
+  "type": "module",
+  "exports": { "./node": "./src/node.ts" },
+  "scripts": { "build":"tsx build.ts", "typecheck": "tsc -p ." },
+  "dependencies": { "@nw/core":"workspace:*" },
+  "devDependencies": {  }
+}

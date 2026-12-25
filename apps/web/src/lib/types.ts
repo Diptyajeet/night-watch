@@ -8,5 +8,6 @@ export type NowView = Answer<'/now'>;
 export type SiteView = Answer<'/sites/{id}'>;
 export type SiteSettings = SiteView['site'];
 export type IncidentBrief = Answer<'/incidents'>[number];
+export type ErrorGroup = Answer<'/errors'>['groups'][number];
 export type SpeedPoint = Answer<'/sites/{id}/speed'>[number];
 export type Settings = Answer<'/settings'>;

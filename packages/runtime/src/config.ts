@@ -22,6 +22,9 @@ export interface Config {
   devLogin: boolean;
   /** `host:port` pairs the checker may open although they are private. For the naughty site only. */
   allowPrivateHosts: string[];
+  /** Error reports one site may send. More are counted and dropped. */
+  reportsPerMinute: number;
+  reportsPerDay: number;
   /** How long one "minute" lasts, in milliseconds. Tests shorten it. */
   minuteMs: number;
 }
@@ -76,6 +79,8 @@ export function readConfig(env: Env): Config {
     discordWebhookUrl: all.DISCORD_WEBHOOK_URL ?? '',
     devLogin: all.DEV_LOGIN === '1',
     allowPrivateHosts: (all.ALLOW_PRIVATE_HOSTS ?? '').split(',').filter(Boolean),
+    reportsPerMinute: Number(all.REPORTS_PER_MINUTE ?? 120),
+    reportsPerDay: Number(all.REPORTS_PER_DAY ?? 2000),
     minuteMs: Number(all.MINUTE_MS ?? 60_000),
   };
 }

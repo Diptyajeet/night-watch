@@ -1029,6 +1029,313 @@
         ]
       }
     },
+    "/errors": {
+      "get": {
+        "operationId": "errors_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "siteId": {
+                            "type": "number"
+                          },
+                          "siteName": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "resolved",
+                              "ignored"
+                            ]
+                          },
+                          "cameBack": {
+                            "type": "boolean"
+                          },
+                          "count": {
+                            "type": "number"
+                          },
+                          "firstSeen": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "lastSeen": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "siteId",
+                          "siteName",
+                          "type",
+                          "message",
+                          "state",
+                          "cameBack",
+                          "count",
+                          "firstSeen",
+                          "lastSeen"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "dropped": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "siteName": {
+                            "type": "string"
+                          },
+                          "today": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "siteName",
+                          "today"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "dropped"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Errors"
+        ]
+      }
+    },
+    "/errors/{id}": {
+      "get": {
+        "operationId": "errors_one",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "siteId": {
+                          "type": "number"
+                        },
+                        "siteName": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "resolved",
+                            "ignored"
+                          ]
+                        },
+                        "cameBack": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "number"
+                        },
+                        "firstSeen": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "lastSeen": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "siteId",
+                        "siteName",
+                        "type",
+                        "message",
+                        "state",
+                        "cameBack",
+                        "count",
+                        "firstSeen",
+                        "lastSeen"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "stack": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "happenedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "message",
+                          "stack",
+                          "url",
+                          "happenedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "examples"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Errors"
+        ]
+      },
+      "patch": {
+        "operationId": "errors_change",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Errors"
+        ]
+      }
+    },
+    "/intake/{key}": {
+      "post": {
+        "operationId": "intake_take",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reports"
+                ],
+                "properties": {
+                  "reports": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Takes error reports from one site. Sent as plain text that holds JSON.",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
     "/settings": {
       "get": {
         "operationId": "alerts_settings",

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Action } from '@/components/action';
+import { ErrorList } from '@/components/error-list';
 import { Body, IncidentList, Section } from '@/components/log';
 import { SpeedChart } from '@/components/speed-chart';
 import { StateMark } from '@/components/state';
@@ -14,7 +15,7 @@ const RANGES = [['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as const;
 export default async function SitePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string }> }) {
   const [{ id }, { range: asked }] = await Promise.all([params, searchParams]);
   const range = RANGES.find(([key]) => key === asked)?.[0] ?? 'day';
-  const [view, speed] = await Promise.all([load('/sites/{id}', { id }), load('/sites/{id}/speed', { id, query: `range=${range}` })]);
+  const [view, speed, errors] = await Promise.all([load('/sites/{id}', { id }), load('/sites/{id}/speed', { id, query: `range=${range}` }), load('/errors', { query: `siteId=${id}` })]);
   const { site, uptime } = view;
   const cells = monthCells(view.days, new Date());
   const bad = badCells(cells);
@@ -60,6 +61,8 @@ export default async function SitePage({ params, searchParams }: { params: Promi
       </Section>
 
       <Section title="Incidents"><IncidentList incidents={view.incidents} empty="This site has never been down on our watch." /></Section>
+
+      <Section title="Open errors"><ErrorList groups={errors.groups} empty="No open errors from this site." /></Section>
     </>
   );
 }

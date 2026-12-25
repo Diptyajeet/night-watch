@@ -8,13 +8,15 @@ import { AlertsModule } from './alerts.ts';
 import { AuthModule } from './auth.ts';
 import { ChecksModule } from './checks.ts';
 import { DepsModule, ErrorFilter, invalidInput, type Deps } from './core.ts';
+import { ErrorsModule } from './errors.ts';
 import { IncidentsModule } from './incidents.ts';
+import { IntakeModule, MAX_REPORT_SIZE } from './intake.ts';
 import { SitesModule } from './sites.ts';
 
 @Module({})
 class AppModule {
   static with(deps: Deps): DynamicModule {
-    return { module: AppModule, imports: [DepsModule.with(deps), AuthModule, SitesModule, ChecksModule, IncidentsModule, AlertsModule] };
+    return { module: AppModule, imports: [DepsModule.with(deps), AuthModule, SitesModule, ChecksModule, IncidentsModule, ErrorsModule, IntakeModule, AlertsModule] };
   }
 }
 
@@ -25,6 +27,8 @@ export async function createApp(deps: Deps): Promise<NestExpressApplication> {
     response.set({ 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'" });
     next();
   });
+  // Reports arrive as plain text, whatever they claim to be, so that browsers need no permission request.
+  app.use('/intake', express.text({ type: () => true, limit: MAX_REPORT_SIZE }));
   app.use(express.json({ limit: '32kb' }));
   app.useGlobalPipes(new StandardSchemaValidationPipe({ exceptionFactory: invalidInput }));
   app.useGlobalInterceptors(new StandardSchemaSerializerInterceptor(app.get(Reflector)));

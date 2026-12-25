@@ -44,10 +44,13 @@ const TRY_AGAIN = new Set([1213, 1205, 9007, 8002, 8022, 8028]);
  * Runs `work` in one transaction, again if the database asks for it. "Read committed" lets a
  * transaction see what others saved while it waited for a lock, which the counting relies on.
  */
-export async function inTransaction<T>(db: Db, work: (tx: Tx) => Promise<T>): Promise<T> {
+export const inTransaction = <T>(db: Db, work: (tx: Tx) => Promise<T>): Promise<T> =>
+  tryAgain(() => db.transaction(work, { isolationLevel: 'read committed' }));
+
+export async function tryAgain<T>(work: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await db.transaction(work, { isolationLevel: 'read committed' });
+      return await work();
     } catch (error) {
       if (attempt >= 8 || !TRY_AGAIN.has(errorNumber(error) ?? 0)) throw error;
       await new Promise((r) => setTimeout(r, Math.random() * 30 * 2 ** attempt));

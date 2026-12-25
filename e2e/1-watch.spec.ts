@@ -63,7 +63,7 @@ test('settings: quiet hours are kept, and a test alert arrives', async ({ page }
 
 test('every screen passes the accessibility checks in both themes, and fits a phone', async ({ page }) => {
   await signIn(page);
-  const paths = ['/', '/sites/1', '/incidents/1', '/settings', '/settings/sites/1', '/settings/sites/new', '/sign-in'];
+  const paths = ['/', '/sites/1', '/incidents/1', '/errors', '/settings', '/settings/sites/1', '/settings/sites/new', '/sign-in'];
   for (const theme of ['dark', 'light']) {
     await page.context().addCookies([{ name: 'nw_theme', value: theme, url: 'http://localhost:3101' }]);
     for (const path of paths) {

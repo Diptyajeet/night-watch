@@ -1,3 +1,18 @@
+import { cleanUrl, scrub } from './scrub.ts';
+import type { ErrorReport } from './types.ts';
+
+/**
+ * The server's own scrub. The API runs it before the queue and the worker before the database,
+ * because a report may not have come from our script at all.
+ */
+export const cleanReport = (report: ErrorReport): ErrorReport => ({
+  type: scrub(report.type, 100).slice(0, 100) || 'Error',
+  message: scrub(report.message, 2000),
+  stack: scrub(report.stack),
+  url: cleanUrl(report.url),
+  at: report.at,
+});
+
 export interface Frame {
   fn: string;
   file: string;
@@ -49,6 +64,6 @@ export function groupingKey(error: { type: string; message: string; stack: strin
   const own = parseStack(error.stack)
     .filter((f) => isOwn(f, origins))
     .slice(0, 3)
-    .map((f) => `${steady(f.fn)}@${steady(f.file.replace(/^https?:\/\/[^/]+/, ''))}`);
+    .map((f) => `${f.fn}@${steady(f.file.replace(/^https?:\/\/[^/]+/, ''))}`);
   return [error.type, ...(own.length ? own : [steady(error.message)])].join('\n');
 }

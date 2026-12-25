@@ -64,6 +64,21 @@ export async function startNaughtySite(port = 0): Promise<NaughtySite> {
 
     if (area === 'site') return behave(modes.get(name) ?? 'ok', name, res, url.pathname);
     if (area === 'do') return behave(name as Mode, 'naughty', res, url.pathname);
+    if (area === 'crashy') {
+      // A page with the reporter on it, and secrets planted in everything that goes wrong.
+      const attribute = (key: string) => (url.searchParams.get(key) ?? '').replace(/["<>&]/g, '');
+      return void res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>Crashy</title>
+<script src="${attribute('script')}" data-to="${attribute('to')}"></script>
+<form><input name="card" value="4111 1111 1111 1111"></form>
+<script>
+  document.cookie = 'secret_cookie=biscuit99';
+  localStorage.setItem('k', 'storage_secret');
+  function brew(tea) { return tea.leaves.count; }
+  Promise.reject(new Error('Sign-in failed for asha@example.com, password: hunter2'));
+  NightWatch.report(new RangeError('Token sk_live_notARealKey123456 was refused'));
+  brew(undefined);
+</script>`);
+    }
     if (area === 'slow') return void setTimeout(() => behave('ok', 'slow', res, ''), Number(url.searchParams.get('ms') ?? 1000));
     if (area === 'status') return void res.writeHead(Number(name)).end();
     if (area === 'go') return void res.writeHead(302, { location: url.searchParams.get('to') ?? '/' }).end();

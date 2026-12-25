@@ -1,31 +1,18 @@
 import { createHash } from 'node:crypto';
-import { alertText, cleanUrl, groupingKey, scrub, type ErrorReport } from '@nw/core';
+import { alertText, cleanReport, DAY, groupingKey, type ErrorReport } from '@nw/core';
 import { and, count, eq, sql } from 'drizzle-orm';
 import { saveAlert } from './alerts.ts';
-import { inTransaction, isDuplicate, type Db } from './client.ts';
+import { inTransaction, isDuplicate, tryAgain, type Db } from './client.ts';
 import { errorEvent, errorGroup, handledMessage, intakeUsage, site } from './schema.ts';
 
 const MAX_EXAMPLES = 20;
 
-interface CleanReport {
-  type: string;
-  message: string;
-  stack: string;
-  url: string;
-  at: Date;
-}
+type CleanReport = Omit<ErrorReport, 'at'> & { at: Date };
 
-/** The second scrub. The browser did one already, but a report may not have come from our script at all. */
-function clean(report: ErrorReport, now: Date): CleanReport {
-  const at = new Date(report.at);
-  const believable = Math.abs(at.getTime() - now.getTime()) < 24 * 3_600_000;
-  return {
-    type: scrub(report.type, 100).slice(0, 100) || 'Error',
-    message: scrub(report.message, 2000),
-    stack: scrub(report.stack),
-    url: cleanUrl(report.url),
-    at: believable ? at : now,
-  };
+/** A browser's clock can be badly wrong. Then the time of arrival is a better answer. */
+function believableTime(at: string, now: Date): Date {
+  const date = new Date(at);
+  return Math.abs(date.getTime() - now.getTime()) < DAY ? date : now;
 }
 
 /**
@@ -38,7 +25,8 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
   const origins = [new URL(owner.url).origin];
 
   const groups = new Map<string, CleanReport[]>();
-  for (const report of reports.map((r) => clean(r, now))) {
+  for (const raw of reports) {
+    const report = { ...cleanReport(raw), at: believableTime(raw.at, now) };
     const fingerprint = createHash('sha256').update(groupingKey(report, origins)).digest('hex');
     groups.set(fingerprint, [...(groups.get(fingerprint) ?? []), report]);
   }
@@ -50,14 +38,23 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
       // Always the same order, so two messages about the same groups cannot block each other.
       for (const [fingerprint, items] of [...groups].sort(([a], [b]) => (a < b ? -1 : 1))) {
         const first = items[0]!;
-        const [inserted] = await tx.insert(errorGroup).ignore().values({
-          siteId, fingerprint, type: first.type, message: first.message.slice(0, 500), firstSeen: first.at, lastSeen: first.at,
-        });
-        const [group] = await tx
-          .select()
-          .from(errorGroup)
-          .where(and(eq(errorGroup.siteId, siteId), eq(errorGroup.fingerprint, fingerprint)))
-          .for('update');
+        const find = () =>
+          tx
+            .select()
+            .from(errorGroup)
+            .where(and(eq(errorGroup.siteId, siteId), eq(errorGroup.fingerprint, fingerprint)))
+            .for('update');
+        // Look first, insert only if it is missing. "Insert or ignore" on an existing row takes a shared
+        // lock, and two transactions that both hold one and both want to write would block each other.
+        let [group] = await find();
+        let isNew = false;
+        if (!group) {
+          const [inserted] = await tx.insert(errorGroup).ignore().values({
+            siteId, fingerprint, type: first.type, message: first.message.slice(0, 500), firstSeen: first.at, lastSeen: first.at,
+          });
+          isNew = inserted.affectedRows === 1;
+          [group] = await find();
+        }
         const id = group!.id;
         const cameBack = group!.state === 'resolved';
         const newest = new Date(Math.max(group!.lastSeen.getTime(), ...items.map((i) => i.at.getTime())));
@@ -73,7 +70,7 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
 
         const title = `${first.type}: ${first.message}`.slice(0, 200);
         const link = `${webUrl}/errors/${id}`;
-        if (inserted.affectedRows)
+        if (isNew)
           alerts.push(...(await saveAlert(tx, { kind: 'new_error', siteId, onceKey: `group:${id}:new`, text: alertText.newError(owner.name, title, link) }, now)));
         else if (cameBack)
           alerts.push(...(await saveAlert(tx, { kind: 'error_back', siteId, onceKey: `group:${id}:back:${messageId}`, text: alertText.errorBack(owner.name, title, link) }, now)));
@@ -88,17 +85,21 @@ export async function saveReports(db: Db, messageId: string, siteId: number, rep
 
 /** Adds to a counter and returns the new total. The database does the adding, so nothing is lost when many arrive together. */
 export async function useAllowance(db: Db, siteId: number, period: string, reports: number): Promise<number> {
-  await db
-    .insert(intakeUsage)
-    .values({ siteId, period, used: reports })
-    .onDuplicateKeyUpdate({ set: { used: sql`${intakeUsage.used} + ${reports}` } });
+  await tryAgain(() =>
+    db
+      .insert(intakeUsage)
+      .values({ siteId, period, used: reports })
+      .onDuplicateKeyUpdate({ set: { used: sql`${intakeUsage.used} + ${reports}` } }),
+  );
   const [row] = await db.select({ used: intakeUsage.used }).from(intakeUsage).where(and(eq(intakeUsage.siteId, siteId), eq(intakeUsage.period, period)));
   return row!.used;
 }
 
 export async function addDropped(db: Db, siteId: number, period: string, reports: number): Promise<void> {
-  await db
-    .insert(intakeUsage)
-    .values({ siteId, period, dropped: reports })
-    .onDuplicateKeyUpdate({ set: { dropped: sql`${intakeUsage.dropped} + ${reports}` } });
+  await tryAgain(() =>
+    db
+      .insert(intakeUsage)
+      .values({ siteId, period, dropped: reports })
+      .onDuplicateKeyUpdate({ set: { dropped: sql`${intakeUsage.dropped} + ${reports}` } }),
+  );
 }
