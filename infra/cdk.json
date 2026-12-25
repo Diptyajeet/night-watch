@@ -1,0 +1,1 @@
+{ "app": "tsx app.ts", "versionReporting": false, "context": { "@aws-cdk/core:checkSecretUsage": true, "@aws-cdk/aws-iam:minimizePolicies": true, "@aws-cdk/customresources:installLatestAwsSdkDefault": false } }

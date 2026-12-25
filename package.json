@@ -17,13 +17,18 @@
     "db:setup": "pnpm --filter @nw/db setup:dev",
     "seed:live": "pnpm --filter @nw/db seed:live",
     "openapi": "pnpm --filter @nw/api openapi",
-    "synth": "pnpm --filter @nw/infra synth",
-    "aws:deploy": "pnpm build && pnpm --filter @nw/infra deploy:aws",
-    "aws:remove": "pnpm --filter @nw/infra remove:aws"
+    "synth": "pnpm build:lambdas && pnpm --filter @nw/infra synth",
+    "aws:deploy": "pnpm build:lambdas && pnpm --filter @nw/infra deploy:aws",
+    "aws:remove": "pnpm --filter @nw/infra remove:aws",
+    "build:lambdas": "turbo run build --filter=@nw/api --filter=@nw/checker --filter=@nw/worker",
+    "lambdas:try": "pnpm build:lambdas && tsx scripts/try-lambdas.ts"
   },
   "devDependencies": {
+    "@aws-sdk/client-sqs": "^3.1197.0",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@nw/db": "workspace:*",
+    "@nw/runtime": "workspace:*",
     "@playwright/test": "^1.66.1",
     "@types/aws-lambda": "^8.10.166",
     "@types/node": "^24.19.5",

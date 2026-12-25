@@ -9,8 +9,6 @@ export interface Config {
   sqsEndpoint?: string;
   /** Where the dashboard lives. Used for links, sign-in and the origin check. */
   webUrl: string;
-  /** Where the API lives, as other sites reach it. */
-  apiUrl: string;
   repoUrl: string;
   ownerGithubId: string;
   githubClientId: string;
@@ -37,7 +35,6 @@ const LOCAL: Env = {
   DEAD_QUEUE_URL: 'http://127.0.0.1:9324/000000000000/night-watch-dead',
   SQS_ENDPOINT: 'http://127.0.0.1:9324',
   WEB_URL: 'http://localhost:3100',
-  API_URL: 'http://localhost:4100',
   TELEGRAM_BOT_TOKEN: 'local',
   TELEGRAM_CHAT_ID: 'owner',
   TELEGRAM_API_URL: 'http://127.0.0.1:4600/telegram',
@@ -68,7 +65,6 @@ export function readConfig(env: Env): Config {
     deadQueueUrl: need('DEAD_QUEUE_URL'),
     ...(all.SQS_ENDPOINT ? { sqsEndpoint: all.SQS_ENDPOINT } : {}),
     webUrl: need('WEB_URL').replace(/\/$/, ''),
-    apiUrl: (all.API_URL ?? '').replace(/\/$/, ''),
     repoUrl: all.REPO_URL ?? 'https://github.com/diptyajeet/night-watch',
     ownerGithubId: all.OWNER_GITHUB_ID ?? '',
     githubClientId: all.GITHUB_CLIENT_ID ?? '',

@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { Answer, GetPath } from './types';
 
-const API = process.env.API_URL ?? 'http://localhost:4100';
+export const API = process.env.API_URL ?? 'http://localhost:4100';
 
 /** Reads from the API while the page is being made. `params` fills in `{id}`. */
 export async function load<P extends GetPath>(path: P, params: { id?: string; query?: string } = {}): Promise<Answer<P>> {

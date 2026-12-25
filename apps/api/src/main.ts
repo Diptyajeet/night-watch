@@ -7,5 +7,6 @@ import { createApp, describeApi } from './app.ts';
 const config = readConfig(process.env);
 const app = await createApp({ config, queue: createQueue(config), db: connect(config.databaseUrl).db, now: () => new Date() });
 SwaggerModule.setup('docs', app, () => describeApi(app), { ui: false });
-await app.listen(Number(process.env.PORT ?? 4100));
-console.log(`API: ${config.apiUrl}  Its description: ${config.apiUrl}/docs-json`);
+const port = Number(process.env.PORT ?? 4100);
+await app.listen(port);
+console.log(`API: http://localhost:${port}  Its description: http://localhost:${port}/docs-json`);

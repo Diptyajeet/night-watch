@@ -4,14 +4,14 @@ import { Action } from '@/components/action';
 import { Body, Section } from '@/components/log';
 import { Snippet } from '@/components/snippet';
 import { SiteForm } from '@/components/site-form';
-import { load } from '@/lib/api';
+import { API, load } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Change a site' };
 
 export default async function ChangeSitePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [{ site }, settings] = await Promise.all([load('/sites/{id}', { id }), load('/settings')]);
-  const snippet = `<script src="${settings.webUrl}/reporter.js" data-to="${settings.apiUrl}/intake/${site.publicKey}" async></script>`;
+  const snippet = `<script src="${settings.webUrl}/reporter.js" data-to="${API}/intake/${site.publicKey}" async></script>`;
   return (
     <>
       <div className="log pt-8 sm:pt-14">

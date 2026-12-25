@@ -22,11 +22,11 @@ export class AlertsController {
   constructor(@InjectDeps() private readonly deps: Deps) {}
 
   @Get('settings')
-  @Returns(z.object({ quietFrom: clock, quietTo: clock, letDownThrough: z.boolean(), apiUrl: z.string(), webUrl: z.string() }))
+  @Returns(z.object({ quietFrom: clock, quietTo: clock, letDownThrough: z.boolean(), webUrl: z.string() }))
   async settings() {
     const [row] = await this.deps.db.select().from(schema.setting);
-    const { apiUrl, webUrl } = this.deps.config;
-    return { quietFrom: row?.quietFrom ?? null, quietTo: row?.quietTo ?? null, letDownThrough: row?.letDownThrough ?? true, apiUrl, webUrl };
+    const { webUrl } = this.deps.config;
+    return { quietFrom: row?.quietFrom ?? null, quietTo: row?.quietTo ?? null, letDownThrough: row?.letDownThrough ?? true, webUrl };
   }
 
   @Put('settings')

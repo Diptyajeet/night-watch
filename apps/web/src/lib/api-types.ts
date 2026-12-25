@@ -912,7 +912,6 @@ export interface operations {
                         quietFrom: string | null;
                         quietTo: string | null;
                         letDownThrough: boolean;
-                        apiUrl: string;
                         webUrl: string;
                     };
                 };
