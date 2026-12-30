@@ -30,7 +30,7 @@ Night Watch has been online since 30 December 2026. It watches twelve of my own 
 | **[Status page](https://night-watch-diptyajeet.vercel.app/status)** | Open to everyone. Shows which sites are up, and up to 90 days of history |
 | **[Dashboard](https://night-watch-diptyajeet.vercel.app)** | Only the owner can sign in, with GitHub. To try it yourself, use the [quick start](#quick-start) |
 
-The checker, worker and API run on AWS Lambda in Singapore, the database on TiDB Cloud Starter in the same region, and the dashboard on Vercel. In its first round it found two sites that really were down, and sent one Telegram message for each.
+The checker, worker and API run on AWS Lambda in Singapore, the database on TiDB Cloud Starter in the same region, and the dashboard on Vercel. In its first round it found two sites that really were down, and sent one Telegram message for each. Once they were fixed, it closed both incidents and sent one UP AGAIN message for each.
 
 ## Why
 
@@ -147,6 +147,7 @@ docs/       the documents below
 | What | Result |
 |---|---|
 | From deciding a site is down to Telegram accepting the message | 3.1 s and 4.0 s, two alerts. Both include a cold start of the worker |
+| From seeing a site is up again to Telegram accepting the message | 2.9 s and 3.3 s, two alerts |
 | A round of 6 to 10 sites | 0.5 to 1.0 s, 9 rounds |
 | API cold start, with its first answer | 1.4 to 2.5 s, 4 starts |
 
@@ -177,7 +178,6 @@ docs/       the documents below
 ## Not tested
 
 - Anything that takes longer than the first hour online, such as the nightly job.
-- An UP AGAIN message on the live version. It was tested locally.
 - Collecting errors from a real site. None of the twelve sends them yet.
 - Finishing a sign-in through the real GitHub. The live version sends you to GitHub correctly. The rest was tested with made-up answers from GitHub.
 - The remove command against a real account. It was tested against a pretend AWS only.
