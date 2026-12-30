@@ -32,7 +32,7 @@ This is why there is one main queue, and why nothing reads the dead-letter queue
 
 | Week of | Empty receives in 7 days | Month at that rate |
 |---|---|---|
-| _not deployed yet_ | | |
+| 30 December 2026 _(went online; not measured yet)_ | | |
 
 ## Lambda time
 

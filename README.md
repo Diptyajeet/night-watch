@@ -4,6 +4,8 @@
 
 **Watches your websites, groups their errors, and sends one clear message when something breaks.**
 
+### [See the live status page](https://night-watch-diptyajeet.vercel.app/status)
+
 [![Checks](https://github.com/diptyajeet/night-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/diptyajeet/night-watch/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
@@ -11,13 +13,24 @@
 ![AWS CDK](https://img.shields.io/badge/AWS-Lambda%20%2B%20SQS%20%2B%20CDK-232F3E)
 ![MySQL and TiDB](https://img.shields.io/badge/tested%20on-MySQL%20and%20TiDB-4479A1?logo=mysql&logoColor=white)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Measured results](#measured-results) · [Limitations](#limitations) · [Documents](#documents)
+[Live](#live) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Measured results](#measured-results) · [Limitations](#limitations) · [Documents](#documents)
 
 <img src="docs/images/now.png" alt="The Now screen. The headline says Shop is down, above a list of four sites with their last 24 hours." width="820">
 
 </div>
 
-> The pictures show a local copy with made-up history. Shop was broken on purpose. Night Watch is ready to deploy but is not online yet: see [Not tested](#not-tested).
+> The pictures show a local copy with made-up history. Shop was broken on purpose. For the real thing, open the [live status page](https://night-watch-diptyajeet.vercel.app/status).
+
+## Live
+
+Night Watch has been online since 30 December 2026. It watches twelve of my own sites.
+
+| | |
+|---|---|
+| **[Status page](https://night-watch-diptyajeet.vercel.app/status)** | Open to everyone. Shows which sites are up, and up to 90 days of history |
+| **[Dashboard](https://night-watch-diptyajeet.vercel.app)** | Only the owner can sign in, with GitHub. To try it yourself, use the [quick start](#quick-start) |
+
+The checker, worker and API run on AWS Lambda in Singapore, the database on TiDB Cloud Starter in the same region, and the dashboard on Vercel. In its first round it found two sites that really were down, and sent one Telegram message for each.
 
 ## Why
 
@@ -85,7 +98,7 @@ After 10 to 15 minutes, one message appears in the pretend Telegram at <http://l
 
 </details>
 
-To put it online, follow [the owner steps](docs/OWNER_STEPS.md).
+To put your own copy online, follow [the owner steps](docs/OWNER_STEPS.md).
 
 ## How it works
 
@@ -114,7 +127,7 @@ Four problems shaped the design:
 | Part | Built with |
 |---|---|
 | Checker, worker, API | TypeScript, NestJS, AWS Lambda, SQS, EventBridge Scheduler |
-| Database | Drizzle on **MySQL 8.4** locally. Meant for **TiDB Cloud Starter** when live, which is MySQL-compatible but is not MySQL |
+| Database | Drizzle on **MySQL 8.4** locally, **TiDB Cloud Starter** when live. TiDB is MySQL-compatible but is not MySQL |
 | Dashboard | Next.js, React, Tailwind CSS |
 | AWS setup | AWS CDK |
 | Tests | Vitest, fast-check, Playwright, axe |
@@ -129,7 +142,15 @@ docs/       the documents below
 
 ## Measured results
 
-On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not on AWS.
+**Live on AWS,** in the first hour, on 30 December 2026. This is a small sample.
+
+| What | Result |
+|---|---|
+| From deciding a site is down to Telegram accepting the message | 3.1 s and 4.0 s, two alerts. Both include a cold start of the worker |
+| A round of 6 to 10 sites | 0.5 to 1.0 s, 9 rounds |
+| API cold start, with its first answer | 1.4 to 2.5 s, 4 starts |
+
+**On one Windows 11 computer** with 12 processor threads, on 25 December 2026.
 
 | What | Result |
 |---|---|
@@ -137,7 +158,7 @@ On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not o
 | Errors handled in a second, all in 7 groups, 20 at a time | 293 to 685 on MySQL, 254 to 356 on TiDB. It changed with how busy the computer was |
 | 5,000 reports in 1,000 messages, a fifth sent twice | Counted exactly, on both databases |
 | Reporter script | 1,082 bytes compressed |
-| API cold start in AWS's Lambda image: start-up, first database connection and first answer | about 0.5 s in the middle of 15 starts, from 434 ms to 4.4 s. The slowest came while the computer was busy. A real one also has to fetch the code and reach a database further away |
+| API cold start in AWS's Lambda image: start-up, first database connection and first answer | about 0.5 s in the middle of 15 starts, from 434 ms to 4.4 s. The slowest came while the computer was busy |
 | Reading 90 days for 12 sites | 7 ms on MySQL, 9 to 11 ms on TiDB |
 | From a fresh copy to a running dashboard | 36 seconds, with Docker images and packages already downloaded once |
 
@@ -155,13 +176,13 @@ On one Windows 11 computer with 12 processor threads, on 25 December 2026. Not o
 
 ## Not tested
 
-- **Nothing has run on AWS, TiDB Cloud or Vercel.** The Lambdas ran in AWS's image on one computer, `cdk synth` passes, and the tests ran on a local TiDB.
-- The deploy command, and the remove command against a real account. The remove command was tested against a pretend AWS only.
-- Real Telegram and Discord. Messages went to a local stand-in.
-- Signing in through the real GitHub. The local test sign-in was used. The GitHub route was tested with made-up answers from GitHub.
-- The twelve real sites. None was opened.
-- What Render's free sites answer while they wake up.
-- The scheduled heartbeat job, which needs a live address. The other checks run on GitHub for every push.
+- Anything that takes longer than the first hour online, such as the nightly job.
+- An UP AGAIN message on the live version. It was tested locally.
+- Collecting errors from a real site. None of the twelve sends them yet.
+- Finishing a sign-in through the real GitHub. The live version sends you to GitHub correctly. The rest was tested with made-up answers from GitHub.
+- The remove command against a real account. It was tested against a pretend AWS only.
+- Real Discord. Messages went to a local stand-in.
+- What Render's free sites answer while they wake up. Both were really down when first checked.
 - The real number of SQS requests and TiDB request units in a month. [docs/COSTS.md](docs/COSTS.md) has the estimate.
 - Browsers other than Chromium, and real screen readers. The automatic accessibility checks pass.
 

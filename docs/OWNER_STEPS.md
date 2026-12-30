@@ -1,6 +1,6 @@
 # Steps only you can do
 
-These need your accounts, so they are not done yet. Do them in order. Allow about two hours. Commands are for PowerShell, in the project folder.
+These need your own accounts. Steps 1 to 4 were followed on 30 December 2026 to put the live version online. Do them in order. Allow about two hours. Commands are for PowerShell, in the project folder.
 
 **Before you start,** make your settings file. Git ignores it. Never send it to anyone.
 
@@ -86,6 +86,8 @@ Menu names were read in the official documents on 25 December 2026. Companies mo
    ```powershell
    aws login --profile nw-signin
    ```
+
+   Sign in as the user from step 3, not as root: CDK cannot use its deploy roles as root. If the browser keeps offering root, open the address in a private window.
 
 5. Make a second profile that hands this sign-in to every tool. Use the region from step 3:
 
