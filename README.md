@@ -179,7 +179,7 @@ docs/       the documents below
 
 - Anything that takes longer than the first hour online, such as the nightly job.
 - Collecting errors from a real site. None of the twelve sends them yet.
-- Finishing a sign-in through the real GitHub. The live version sends you to GitHub correctly. The rest was tested with made-up answers from GitHub.
+- Turning away a different real GitHub account on the live version. This was tested with made-up answers from GitHub. The owner's own sign-in works live.
 - The remove command against a real account. It was tested against a pretend AWS only.
 - Real Discord. Messages went to a local stand-in.
 - What Render's free sites answer while they wake up. Both were really down when first checked.
